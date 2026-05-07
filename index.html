@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentenPe Credit Card Pass ROI Calculator</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.12);
+      --gold: #f4c96b;
+      --gold2: #ffdf91;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #ffffff;
+      --muted: #b8b8b8;
+      --border: rgba(244,201,107,0.35);
+      --shadow: 0 25px 80px rgba(0,0,0,0.55);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(244,201,107,0.16), transparent 28%),
+        radial-gradient(circle at 90% 25%, rgba(244,201,107,0.12), transparent 28%),
+        linear-gradient(135deg, #030303, #101010 55%, #050505);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .gold-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .32;
+      background:
+        repeating-radial-gradient(circle at 100% 25%, transparent 0 18px, rgba(244,201,107,.35) 19px 21px, transparent 22px 32px),
+        repeating-radial-gradient(circle at 0% 80%, transparent 0 18px, rgba(244,201,107,.30) 19px 21px, transparent 22px 32px);
+      mask-image: linear-gradient(90deg, black, transparent 30%, transparent 70%, black);
+    }
+
+    .container {
+      width: min(1180px, 94%);
+      margin: auto;
+      padding: 34px 0 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 26px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-card, .panel, .plan-card {
+      background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.045));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card:before {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(244,201,107,.18);
+      filter: blur(50px);
+      top: -80px;
+      right: -60px;
+    }
+
+    .badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(244,201,107,.13);
+      color: var(--gold2);
+      border: 1px solid rgba(244,201,107,.35);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(34px, 5vw, 64px);
+      line-height: .98;
+      letter-spacing: -2px;
+    }
+
+    .gold { color: var(--gold); }
+
+    .sub {
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.6;
+      max-width: 670px;
+    }
+
+    .input-panel {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    label {
+      color: var(--gold2);
+      font-weight: 800;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .input-wrap {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,.4);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 20px;
+      padding: 12px 16px;
+    }
+
+    .rupee {
+      font-size: 30px;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: white;
+      font-size: 38px;
+      font-weight: 900;
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 1px solid rgba(244,201,107,.35);
+      background: rgba(244,201,107,.11);
+      color: var(--gold2);
+      padding: 11px 10px;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: rgba(244,201,107,.2);
+    }
+
+    .assumption {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .kpi-title {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 950;
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .plan-card {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card.best {
+      border-color: rgba(34,197,94,.6);
+      box-shadow: 0 25px 90px rgba(34,197,94,.12);
+    }
+
+    .plan-card.best:after {
+      content: "RECOMMENDED";
+      position: absolute;
+      top: 22px;
+      right: -38px;
+      transform: rotate(35deg);
+      background: var(--green);
+      color: #051409;
+      padding: 9px 44px;
+      font-size: 11px;
+      font-weight: 950;
+      letter-spacing: .8px;
+    }
+
+    .plan-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    .plan-name {
+      font-size: 29px;
+      font-weight: 950;
+    }
+
+    .plan-price {
+      color: var(--gold);
+      font-size: 31px;
+      font-weight: 950;
+      white-space: nowrap;
+    }
+
+    .mini {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .saving {
+      margin: 18px 0;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(0,0,0,.34);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .saving-label {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .saving-value {
+      font-size: 44px;
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .row b {
+      color: white;
+    }
+
+    .insight {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .big-msg {
+      font-size: 28px;
+      font-weight: 950;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .progress {
+      margin-top: 14px;
+      height: 16px;
+      background: rgba(255,255,255,.10);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      border-radius: 999px;
+      transition: .5s ease;
+    }
+
+    .cards3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .small-card {
+      background: rgba(0,0,0,.32);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .small-card b {
+      color: var(--gold2);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .small-card span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .plans, .insight { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards3 { grid-template-columns: 1fr; }
+      input { font-size: 30px; }
+    }
+
+    @media (max-width: 520px) {
+      .quick { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: 1fr; }
+      .hero-card, .input-panel, .plan-card, .panel { padding: 20px; border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gold-lines"></div>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <span class="badge">💳 0% Processing Fee Pass</span>
+        <h1>Credit Card Rent Payment <span class="gold">ROI Calculator</span></h1>
+        <p class="sub">
+          Compare Quarterly and Annual pass benefits instantly. Show users how much they save after processing fee waiver, GST impact, and pass price deduction.
+        </p>
+      </div>
+
+      <div class="input-panel hero-card">
+        <div>
+          <label>Enter Monthly Rent Amount</label>
+          <div class="input-wrap">
+            <span class="rupee">₹</span>
+            <input id="rentInput" type="number" value="50000" min="1" />
+          </div>
+
+          <div class="quick">
+            <button onclick="setRent(20000)">₹20k</button>
+            <button onclick="setRent(30000)">₹30k</button>
+            <button onclick="setRent(50000)">₹50k</button>
+            <button onclick="setRent(100000)">₹1L</button>
+          </div>
+        </div>
+
+        <p class="assumption">
+          Calculation: Processing Fee 2.25% + GST 18% on fee. Max waiver benefit capped at ₹1,000/month as per plan terms.
+        </p>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="panel">
+        <div class="kpi-title">Monthly Processing Fee</div>
+        <div class="kpi-value" id="monthlyFee">₹0</div>
+      </div>
+      <div class="panel">
+        <div class="kpi-title">Monthly GST</div>
+        <div class="kpi-value" id="monthlyGst">₹0</div>
+      </div>
+      <div class="panel">
+        <div class="kpi-title">Monthly Charge Without Pass</div>
+        <div class="kpi-value gold" id="monthlyCharge">₹0</div>
+      </div>
+      <div class="panel">
+        <div class="kpi-title">Best Plan</div>
+        <div class="kpi-value positive" id="bestPlan">Annual</div>
+      </div>
+    </section>
+
+    <section class="plans">
+      <div class="plan-card" id="quarterlyCard">
+        <div class="plan-head">
+          <div>
+            <div class="plan-name">Quarterly Pass</div>
+            <div class="mini">Validity: 3 months | Max waiver ₹1,000/month</div>
+          </div>
+          <div class="plan-price">₹1,699</div>
+        </div>
+
+        <div class="saving">
+          <div class="saving-label">Net Customer Benefit</div>
+          <div class="saving-value" id="quarterlyNet">₹0</div>
+          <div class="mini">Quarterly saving after deducting pass price</div>
+        </div>
+
+        <div class="row"><span>Gross Waiver Benefit</span><b id="quarterlyGross">₹0</b></div>
+        <div class="row"><span>Pass Price</span><b>₹1,699</b></div>
+        <div class="row"><span>Monthly Effective Cost</span><b>₹566</b></div>
+        <div class="row"><span>ROI</span><b id="quarterlyRoi">0%</b></div>
+        <div class="row"><span>Break-even Rent</span><b>₹24,000 approx</b></div>
+      </div>
+
+      <div class="plan-card" id="annualCard">
+        <div class="plan-head">
+          <div>
+            <div class="plan-name">Annual Pass</div>
+            <div class="mini">Validity: 12 months | Max waiver ₹1,000/month</div>
+          </div>
+          <div class="plan-price">₹5,999</div>
+        </div>
+
+        <div class="saving">
+          <div class="saving-label">Net Customer Benefit</div>
+          <div class="saving-value" id="annualNet">₹0</div>
+          <div class="mini">Annual saving after deducting pass price</div>
+        </div>
+
+        <div class="row"><span>Gross Waiver Benefit</span><b id="annualGross">₹0</b></div>
+        <div class="row"><span>Pass Price</span><b>₹5,999</b></div>
+        <div class="row"><span>Monthly Effective Cost</span><b>₹500</b></div>
+        <div class="row"><span>ROI</span><b id="annualRoi">0%</b></div>
+        <div class="row"><span>Break-even Rent</span><b>₹18,850 approx</b></div>
+      </div>
+    </section>
+
+    <section class="insight">
+      <div class="panel">
+        <div class="badge">⚡ Smart Recommendation</div>
+        <div class="big-msg" id="recommendation">Annual Pass gives the highest yearly benefit.</div>
+        <p class="sub" id="recommendationText">
+          Higher rent means faster recovery of pass price and stronger credit card value.
+        </p>
+        <div class="progress">
+          <div class="bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="badge">🧠 Low Rent User Strategy</div>
+        <div class="big-msg">Even low-rent users should see value.</div>
+        <p class="sub">
+          Do not show only negative saving. Show reward points, cashback, emergency liquidity, EMI flexibility, and credit card cycle benefit as additional value.
+        </p>
+
+        <div class="cards3">
+          <div class="small-card">
+            <b>Rewards</b>
+            <span>User may earn credit card points/cashback on rent payment.</span>
+          </div>
+          <div class="small-card">
+            <b>Cashflow</b>
+            <span>User keeps bank balance and pays later through card billing cycle.</span>
+          </div>
+          <div class="small-card">
+            <b>Flexibility</b>
+            <span>Useful for EMI, emergency rent payment, and monthly expense control.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      This calculator is for internal/business illustration. Final pricing, waiver, reward eligibility and T&C should be verified before launch.
+    </p>
+  </main>
+
+  <script>
+    const PF_RATE = 0.0225;
+    const GST_RATE = 0.18;
+    const MONTHLY_WAIVER_CAP = 1000;
+
+    const QUARTERLY_PRICE = 1699;
+    const QUARTERLY_MONTHS = 3;
+
+    const ANNUAL_PRICE = 5999;
+    const ANNUAL_MONTHS = 12;
+
+    const fmt = (n) => new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0
+    }).format(Math.round(n));
+
+    function calcMonthlyCharge(rent) {
+      const processingFee = rent * PF_RATE;
+      const gst = processingFee * GST_RATE;
+      const totalCharge = processingFee + gst;
+      const waiverBenefit = Math.min(totalCharge, MONTHLY_WAIVER_CAP);
+      return { processingFee, gst, totalCharge, waiverBenefit };
+    }
+
+    function calcPlan(rent, months, price) {
+      const m = calcMonthlyCharge(rent);
+      const gross = m.waiverBenefit * months;
+      const net = gross - price;
+      const roi = price > 0 ? (net / price) * 100 : 0;
+      return { ...m, gross, net, roi };
+    }
+
+    function setRent(value) {
+      document.getElementById("rentInput").value = value;
+      update();
+    }
+
+    function update() {
+      const rent = Number(document.getElementById("rentInput").value || 0);
+
+      const monthly = calcMonthlyCharge(rent);
+      const q = calcPlan(rent, QUARTERLY_MONTHS, QUARTERLY_PRICE);
+      const a = calcPlan(rent, ANNUAL_MONTHS, ANNUAL_PRICE);
+
+      document.getElementById("monthlyFee").innerText = fmt(monthly.processingFee);
+      document.getElementById("monthlyGst").innerText = fmt(monthly.gst);
+      document.getElementById("monthlyCharge").innerText = fmt(monthly.totalCharge);
+
+      document.getElementById("quarterlyGross").innerText = fmt(q.gross);
+      document.getElementById("quarterlyNet").innerText = fmt(q.net);
+      document.getElementById("quarterlyRoi").innerText = `${Math.round(q.roi)}%`;
+
+      document.getElementById("annualGross").innerText = fmt(a.gross);
+      document.getElementById("annualNet").innerText = fmt(a.net);
+      document.getElementById("annualRoi").innerText = `${Math.round(a.roi)}%`;
+
+      document.getElementById("quarterlyNet").className = "saving-value " + (q.net >= 0 ? "positive" : "negative");
+      document.getElementById("annualNet").className = "saving-value " + (a.net >= 0 ? "positive" : "negative");
+
+      const quarterlyCard = document.getElementById("quarterlyCard");
+      const annualCard = document.getElementById("annualCard");
+      quarterlyCard.classList.remove("best");
+      annualCard.classList.remove("best");
+
+      let best = "Annual";
+      if (q.net > a.net / 4 && rent < 35000) best = "Quarterly";
+      if (a.net >= q.net) best = "Annual";
+
+      if (best === "Annual") {
+        annualCard.classList.add("best");
+        document.getElementById("bestPlan").innerText = "Annual";
+      } else {
+        quarterlyCard.classList.add("best");
+        document.getElementById("bestPlan").innerText = "Quarterly";
+      }
+
+      const rec = document.getElementById("recommendation");
+      const recText = document.getElementById("recommendationText");
+
+      if (a.net > 0 && q.net > 0) {
+        rec.innerText = `${best} Pass is best for this customer.`;
+        recText.innerText = `At ${fmt(rent)} monthly rent, customer gets clear monetary benefit. Annual gives stronger long-term value, while Quarterly is easier to try.`;
+      } else if (a.net > 0 && q.net <= 0) {
+        rec.innerText = "Annual Pass makes this customer profitable.";
+        recText.innerText = `Quarterly may look weak, but Annual creates positive yearly savings and better monthly effective pricing.`;
+      } else {
+        rec.innerText = "Show non-cash benefits for this user.";
+        recText.innerText = `For low rent users, highlight credit card rewards, cashback, billing cycle liquidity and EMI flexibility instead of only showing net saving.`;
+      }
+
+      const progress = Math.max(0, Math.min(100, (a.net / 6000) * 100));
+      document.getElementById("progressBar").style.width = `${progress}%`;
+    }
+
+    document.getElementById("rentInput").addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>
